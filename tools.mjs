@@ -422,6 +422,22 @@ export const TOOLS = [
 		build: (a) => ({ method: 'GET', path: `/v1/accounts/${a._account}/chats` }),
 	},
 	{
+		name: 'whatsapp_list_statuses',
+		description:
+			'Lists the WhatsApp Statuses (stories) that contacts posted and this account received, newest first — e.g. a supplier announcing new stock, or a customer sharing a photo. Read-only: nothing here marks a status as viewed, so the author never sees that you looked. Returns { data, window: { since } }, where each row is { accountId, id, authorId, authorJid, kind ("personal" = a contact\'s status, "group" = posted to a group\'s status), groupId, type ("text" | "image" | "video" | "audio" | "other"), body (the text, or the media caption), mimetype, fromMe, postedAt (ms since epoch) }; `window.since` is the earliest time actually read. Free reads the last 24 hours (a status\'s life on WhatsApp); Pro reads the 30-day archive — `since` can narrow that window, never widen it. To react to each new status as it arrives, drive the loop from the `status.received` webhook (Pro) via the SocialMate Trigger in n8n or your own code. Available on every tier (read scope).',
+		inputSchema: {
+			account_id: accountId,
+			since: z.number().int().min(0).optional().describe('Unix-ms timestamp: only statuses posted at or after this time. Omit to read the whole window your tier allows.'),
+			limit: z.number().int().min(1).max(500).optional().describe('Max statuses to return (default 100).'),
+		},
+		accountScoped: true,
+		build: (a) => ({
+			method: 'GET',
+			path: `/v1/accounts/${a._account}/statuses`,
+			qs: { ...(a.since !== undefined ? { since: a.since } : {}), limit: a.limit ?? 100 },
+		}),
+	},
+	{
 		name: 'whatsapp_list_contacts',
 		description:
 			'Finds WhatsApp contacts by name, phone or JID (or lists them). Returns each contact\'s id, name, phone and JID. Use to look up who to message; pass a returned phone or JID as chat_id to whatsapp_send_message.',
@@ -456,7 +472,7 @@ export const TOOLS = [
 	{
 		name: 'whatsapp_update_group_participants',
 		description:
-			'Adds, removes, promotes (to admin) or demotes members of a group. Returns only { success: true } — it is NOT a per-number report, so it does not tell you which numbers actually changed. WhatsApp silently ignores a number it will not add (one whose privacy settings forbid being added, or that has no WhatsApp account), so if the outcome matters, verify the roster afterwards with whatsapp_get_group. Never add a person who has not asked to join: unsolicited group adds are how numbers get reported and banned — send them the join link from whatsapp_get_group_invite and let them tap it. "remove" ejects SOMEONE ELSE; to make the account itself leave, use whatsapp_leave_group. Requires SocialMate Pro (`apiWriteEnabled`), an API key with the `admin` scope, AND the account must be an admin of that group; fails 409 if the account is not connected.',
+			'Adds, removes, promotes (to admin) or demotes members of a group. Returns WhatsApp\'s answer per member: { success, failed, results: [{ participant, jid, phone, status, ok }] }. `success` means WhatsApp processed the request — single members can still be refused while the rest succeed, so read `failed` (how many were refused) and `results` (which, and why): status 200 = done; 403 = their privacy settings only let their contacts add them (send them the join link instead); 408 = they left the group recently; 409 = already a member. `phone` resolves members WhatsApp addresses by LID. Report each refused member to the user rather than claiming the whole action worked. Never add a person who has not asked to join: unsolicited group adds are how numbers get reported and banned — send them the join link from whatsapp_get_group_invite and let them tap it. "remove" ejects SOMEONE ELSE; to make the account itself leave, use whatsapp_leave_group. Requires SocialMate Pro (`apiWriteEnabled`), an API key with the `admin` scope, AND the account must be an admin of that group; fails 409 if the account is not connected.',
 		inputSchema: {
 			account_id: accountId,
 			group_id: z.string().describe('The target group id/JID ending in @g.us (from whatsapp_list_groups).'),

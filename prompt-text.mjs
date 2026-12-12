@@ -93,6 +93,8 @@ You do **not** need \`whatsapp_send_typing\` merely to look busy during the send
 
 **Groups** — \`whatsapp_list_groups\`, \`whatsapp_get_group\`, \`whatsapp_create_group\`, \`whatsapp_update_group_participants\`, \`whatsapp_set_group_subject\`, \`whatsapp_set_group_description\`, \`whatsapp_get_group_invite\`, \`whatsapp_leave_group\`.
 
+**Statuses (stories)** — \`whatsapp_list_statuses\` reads what contacts posted to WhatsApp Status (newest first). Read-only: it never marks a status viewed, so the author never knows you looked. Free sees the last 24 hours, Pro the 30-day archive.
+
 **Knowing yourself**
 - \`whatsapp_get_capabilities\` — **call this once, first.** It returns the licence tier, the API-key scope and the feature flags, so you know whether you have memory (\`localMessageCache\`), can send rich content (\`apiWriteEnabled\`), and whether a blocked send auto-queues (\`apiSmartQueue\`). Do not discover your limits by failing.
 - \`whatsapp_get_antiban_status\` — live risk score, warming phase, remaining send budget. Check it before anything resembling a campaign.
@@ -112,6 +114,7 @@ These events arrive **only as webhooks** (through the n8n Trigger or your own re
 
 - \`message.delivered\` and \`message.read\` — **delivery receipts for messages YOU sent** (Pro). Each carries the \`messageId\`, a \`status\` (\`delivered\` = it reached their phone, \`read\` = they opened it) and \`fromMe: true\`. Correlate on the \`messageId\` your send returned, and the notification loop closes. They fire **only for messages the operator sent** — never for an inbound message the operator happened to read on their own phone. So \`message.read\` always means *they read yours*; it never means *you read theirs*.
 - \`message.reaction\`, \`poll.vote\`, \`group.participants_updated\` — inbound reactions, poll votes, group joins and leaves.
+- \`status.received\` — a contact posted a WhatsApp Status (Pro). Its rows are also readable on demand with \`whatsapp_list_statuses\`.
 
 **You do not need a webhook to know whether a message landed.** Every message row from \`whatsapp_fetch_new_messages\` and \`whatsapp_search_messages\` already carries its current \`status\` (\`pending\` → \`sent\` → \`delivered\` → \`read\`). Read it there instead of asking the operator — you are already holding the answer. And note what a *send* returns: \`status\` is \`pending\`/\`sent\`, meaning "handed to WhatsApp", **not** "arrived". Never report a message as delivered or read on the strength of the send result.
 

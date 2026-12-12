@@ -20,7 +20,7 @@ or headless on your own VPS/Docker, managed from a browser at `/admin`). Point
 messages, look up contacts, manage groups, queue a paced batch of personalised messages, recall whole conversations, **look at the
 photos people send**, remember who it's talking to and what media said, check anti-ban headroom, and
 supervise SocialMate's built-in **Claude Agent** (Pro) —
-**59 tools**, all on your own machine and your own number.
+**60 tools**, all on your own machine and your own number.
 
 > **This server doesn't add an AI — it gives *your* AI a WhatsApp.** (SocialMate Pro also has its own
 > built-in WhatsApp agent; the `whatsapp_agent_*` tools let yours supervise it.) This server is a thin
@@ -101,7 +101,7 @@ it tries.
 | `SOCIALMATE_API_KEY` | ✅ | — | An API key from the app → API & Integrations. |
 | `SOCIALMATE_BASE_URL` | | `http://127.0.0.1:3456` | The app's API — a desktop app or a headless VPS. For an agent on another machine: a **headless server (3.0+)** uses its **public address** — the one the console puts in "Create key & copy config" when you pick **Public address** (no tunnel or Pro needed); the **desktop app** listens only on this computer, so use its tunnel — the free tunnel works but its address changes when the app restarts, the **Pro named tunnel** keeps a fixed one. On a VPS (a datacenter IP) you can route an account through your own residential/mobile proxy (Pro) to keep a residential IP. |
 
-## What your agent can do — 59 tools
+## What your agent can do — 60 tools
 
 All namespaced `whatsapp_*`; the model picks the right one from its description.
 
@@ -113,6 +113,7 @@ All namespaced `whatsapp_*`; the model picks the right one from its description.
 | **Vision (see what people send)** | `list_media` (`has_context: false` = "what haven't I looked at yet?") · `get_media` — returns the image **as an MCP image block**, so your model can actually look at it · `set_media_context` — save what you saw, so it's never analyzed twice |
 | **Agent Memory (write, Pro)** | `update_contact` (save a name/notes/tags you learned) · `set_media_context` — SocialMate **stores** what your agent learned, it never generates it |
 | **Contacts** | `list_contacts` · `get_contact` |
+| **Statuses (stories)** | `list_statuses` — what contacts posted to WhatsApp Status; read-only (never marks one viewed). Free: last 24 h · Pro: 30 days |
 | **Groups** | `list_groups` · `get_group` · `create_group` · `update_group_participants` · `set_group_subject` · `set_group_description` · `get_group_invite` · `leave_group` |
 | **Queue & batches (Pro)** | `queue_import` — for people **already waiting on you**: one `{{field}}` template + up to 5000 rows, each row becoming one *individual, personalised* message paced by anti-ban · `queue_message` (one, scheduled, at an exact ISO-8601 time with a timezone) · `cancel_queued` · `retry_queued` · `cancel_batch` · `retry_batch` · `pause_queue` · `resume_queue` |
 | **Queue status (every tier)** | `queue_status` · `list_queue` · `list_batches` — reads, so a Free agent can still see what is pending |
@@ -123,7 +124,7 @@ Account-scoped tools take an optional `account_id`; with a single-account key it
 A good first call is `whatsapp_get_capabilities` — it tells the agent its tier, scope and feature
 flags so it knows what it's allowed to do before it tries.
 
-<sub>The table lists 58. The 59th is `whatsapp_get_conversation`, a **deprecated alias** of
+<sub>The table lists 59. The 60th is `whatsapp_get_conversation`, a **deprecated alias** of
 `whatsapp_get_ai_context` — still served so existing agents don't break, but not worth teaching a new
 one.</sub>
 

@@ -1,6 +1,6 @@
 {
   "_generated": "GENERATED FILE — do not edit by hand. Run `npm run gen:product-facts` after changing an anchor. Drift-guarded by src/shared/product-facts.test.ts. Map: docs/CROSS-REPO-CONTRACT.md.",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "tiers": {
     "free": {
       "maxAccounts": 1,
@@ -152,6 +152,7 @@
       "message.reaction",
       "poll.vote",
       "group.participants_updated",
+      "status.received",
       "account.connected",
       "account.disconnected",
       "account.banned",
@@ -206,9 +207,9 @@
       "license.tier_changed"
     ],
     "counts": {
-      "all": 48,
+      "all": 49,
       "free": 9,
-      "pro": 39
+      "pro": 40
     },
     "quotaExempt": [
       "account.connected",
@@ -561,6 +562,14 @@
       "scope": "send",
       "pro": true,
       "proFeature": "scheduledMessages",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/accounts/:id/statuses",
+      "scope": "read",
+      "pro": false,
+      "proFeature": null,
       "deprecated": false
     },
     {
