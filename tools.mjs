@@ -500,7 +500,7 @@ export const TOOLS = [
 					z.object({
 						chat_id: chatId,
 						display_name: z.string().max(256).optional().describe('Friendly name for the live feed / logs.'),
-						fields: z.record(z.string()).optional().describe('Values for this row\'s {{placeholders}}, e.g. { "name": "Jane", "order": "A-1001" }.'),
+						fields: z.record(z.string(), z.string()).optional().describe('Values for this row\'s {{placeholders}}, e.g. { "name": "Jane", "order": "A-1001" }.'),
 					}),
 				)
 				.min(1)
@@ -866,7 +866,7 @@ export const TOOLS = [
 				})
 				.describe('Who the event is about — one individual customer (groups are refused).'),
 			job: z.string().max(64).optional().describe('Force a specific enabled event job (e.g. "order_update"); omit to let the event type pick it.'),
-			data: z.record(z.unknown()).optional().describe('Event details the agent can use in the message, e.g. { "order_number": "1042", "tracking_url": "…" }.'),
+			data: z.record(z.string(), z.unknown()).optional().describe('Event details the agent can use in the message, e.g. { "order_number": "1042", "tracking_url": "…" }.'),
 			consent: z
 				.object({
 					source: z.string().max(200).describe('Where the person opted in, e.g. "checkout checkbox".'),

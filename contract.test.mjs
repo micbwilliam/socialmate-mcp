@@ -105,28 +105,30 @@ const PARAM = 'smparam';
 
 /** A structurally valid sample value for one zod schema — enough to drive build(). */
 function sample(schema) {
-	const def = schema?._def ?? {};
-	switch (def.typeName) {
-		case 'ZodOptional':
-		case 'ZodNullable':
-		case 'ZodDefault':
+	const def = schema?._zod?.def ?? {};
+	switch (def.type) {
+		case 'optional':
+		case 'nullable':
+		case 'default':
 			return sample(def.innerType);
-		case 'ZodNumber':
+		case 'number':
 			return 1;
-		case 'ZodBoolean':
+		case 'boolean':
 			return true;
-		case 'ZodEnum':
-			return def.values[0];
-		case 'ZodArray':
-			return [sample(def.type)];
-		case 'ZodObject':
-			return Object.fromEntries(Object.entries(def.shape()).map(([k, v]) => [k, sample(v)]));
-		case 'ZodRecord':
+		case 'enum':
+			return Object.values(def.entries)[0];
+		case 'array':
+			return [sample(def.element)];
+		case 'object':
+			return Object.fromEntries(Object.entries(def.shape).map(([k, v]) => [k, sample(v)]));
+		case 'record':
 			return {};
-		case 'ZodString':
+		case 'string': {
 			// A date-time field never lands in a path, and build() rejects a non-date.
-			if (def.checks?.some((c) => c.kind === 'datetime')) return '2026-07-10T14:30:00Z';
+			const iso = '2026-07-10T14:30:00Z';
+			if (schema.safeParse(iso).success && !schema.safeParse(PARAM).success) return iso;
 			return PARAM;
+		}
 		default:
 			return PARAM; // anything else that lands in a path.
 	}
