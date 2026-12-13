@@ -20,7 +20,7 @@ or headless on your own VPS/Docker, managed from a browser at `/admin`). Point
 messages, look up contacts, manage groups, queue a paced batch of personalised messages, recall whole conversations, **look at the
 photos people send**, remember who it's talking to and what media said, check anti-ban headroom, and
 supervise SocialMate's built-in **Claude Agent** (Pro) —
-**60 tools**, all on your own machine and your own number.
+**62 tools**, all on your own machine and your own number.
 
 > **This server doesn't add an AI — it gives *your* AI a WhatsApp.** (SocialMate Pro also has its own
 > built-in WhatsApp agent; the `whatsapp_agent_*` tools let yours supervise it.) This server is a thin
@@ -101,7 +101,7 @@ it tries.
 | `SOCIALMATE_API_KEY` | ✅ | — | An API key from the app → API & Integrations. |
 | `SOCIALMATE_BASE_URL` | | `http://127.0.0.1:3456` | The app's API — a desktop app or a headless VPS. For an agent on another machine: a **headless server (3.0+)** uses its **public address** — the one the console puts in "Create key & copy config" when you pick **Public address** (no tunnel or Pro needed); the **desktop app** listens only on this computer, so use its tunnel — the free tunnel works but its address changes when the app restarts, the **Pro named tunnel** keeps a fixed one. On a VPS (a datacenter IP) you can route an account through your own residential/mobile proxy (Pro) to keep a residential IP. |
 
-## What your agent can do — 60 tools
+## What your agent can do — 62 tools
 
 All namespaced `whatsapp_*`; the model picks the right one from its description.
 
@@ -118,19 +118,20 @@ All namespaced `whatsapp_*`; the model picks the right one from its description.
 | **Queue & batches (Pro)** | `queue_import` — for people **already waiting on you**: one `{{field}}` template + up to 5000 rows, each row becoming one *individual, personalised* message paced by anti-ban · `queue_message` (one, scheduled, at an exact ISO-8601 time with a timezone) · `cancel_queued` · `retry_queued` · `cancel_batch` · `retry_batch` · `pause_queue` · `resume_queue` |
 | **Queue status (every tier)** | `queue_status` · `list_queue` · `list_batches` — reads, so a Free agent can still see what is pending |
 | **Sync & status** | `trigger_sync` · `sync_status` · `get_antiban_status` · `get_capabilities` · `list_accounts` |
-| **Agent (Pro)** — supervise SocialMate's built-in Claude Agent | `agent_list` · `agent_get` · `agent_pause` · `agent_resume` · `agent_usage` · `agent_usage_summary` · `agent_list_approvals` · `agent_decide_approval` · `agent_list_handoffs` · `agent_take_over` · `agent_release` · `agent_reply` (a human reply, sent as you, that keeps the agent out of that chat) · `agent_send_event` (start an event job — order update, booking reminder… — for a customer from your own records) · `agent_list_knowledge` · `agent_add_knowledge` |
+| **Agent (Pro)** — supervise SocialMate's built-in Claude Agent | `agent_list` · `agent_get` · `agent_pause` · `agent_resume` · `agent_usage` · `agent_usage_summary` · `agent_list_approvals` · `agent_decide_approval` · `agent_list_handoffs` · `agent_take_over` · `agent_release` · `agent_reply` (a human reply, sent as you, that keeps the agent out of that chat) · `agent_send_event` (start an event job — order update, booking reminder… — for a customer from your own records) · `agent_list_knowledge` · `agent_add_knowledge` · `agent_get_business_profile` (what the agent knows about the business, each fact with its source) · `agent_business_profile_versions` |
 
 Account-scoped tools take an optional `account_id`; with a single-account key it's **auto-resolved**.
 A good first call is `whatsapp_get_capabilities` — it tells the agent its tier, scope and feature
 flags so it knows what it's allowed to do before it tries.
 
-<sub>The table lists 59. The 60th is `whatsapp_get_conversation`, a **deprecated alias** of
+<sub>The table lists 61. The 62nd is `whatsapp_get_conversation`, a **deprecated alias** of
 `whatsapp_get_ai_context` — still served so existing agents don't break, but not worth teaching a new
 one.</sub>
 
 **SocialMate's own agent — the Claude Agent.** The `whatsapp_agent_*` tools supervise the WhatsApp AI agent
 built into the SocialMate app (Pro). It is built on Anthropic's Claude Agent SDK; the model is the owner's choice. With these tools you can pause it, answer what it is holding for approval, take a chat over and
-reply as yourself, hand it back, feed it a business event or a fact. The agent itself — its AI
+reply as yourself, hand it back, feed it a business event or a fact, and read the business profile it
+answers from. The agent itself — its AI
 provider, persona, jobs and autonomy — is created and configured in the SocialMate app, not over MCP.
 
 **The vision loop.** `list_media` (`has_context: false`) → `get_media` (the item comes back as a real

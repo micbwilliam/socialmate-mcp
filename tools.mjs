@@ -918,6 +918,22 @@ export const TOOLS = [
 		build: (a) => ({ method: 'GET', path: `/v1/agents/${encodeURIComponent(a.agent_id)}/knowledge` }),
 	},
 	{
+		name: 'whatsapp_agent_get_business_profile',
+		description:
+			'Returns what one of SocialMate\'s own agents knows about the business — identity, products and prices, opening hours, policies, FAQs, links — as { agentId, accountId, version, updatedAt, profile }. Every value carries `prov` (where it came from: source, url, quote, fetchedAt, confidence) and `locked: true` when the owner wrote it by hand. The app builds this profile from the business website, the WhatsApp Business profile and catalog, social links and (if the owner opts in) past chats, and the owner reviews it before it is saved. Read-only: analysing and editing happen in the SocialMate app. The `business.profile_updated` webhook says when it changed. Requires SocialMate Pro (AI agents) and an API key with the `read` scope.',
+		inputSchema: { agent_id: agentIdArg },
+		accountScoped: false,
+		build: (a) => ({ method: 'GET', path: `/v1/agents/${encodeURIComponent(a.agent_id)}/business` }),
+	},
+	{
+		name: 'whatsapp_agent_business_profile_versions',
+		description:
+			'Lists when the business profile of one of SocialMate\'s own agents changed — the last 10 versions, newest first: [{ version, sections, source ("apply" = an analysis was applied, "save" = the owner edited it, "revert"), createdAt }]. Use it to see whether the profile changed since you last read it with whatsapp_agent_get_business_profile. Requires SocialMate Pro (AI agents) and an API key with the `read` scope.',
+		inputSchema: { agent_id: agentIdArg },
+		accountScoped: false,
+		build: (a) => ({ method: 'GET', path: `/v1/agents/${encodeURIComponent(a.agent_id)}/business/versions` }),
+	},
+	{
 		name: 'whatsapp_agent_add_knowledge',
 		description:
 			'Adds one knowledge item that SocialMate\'s own agent will answer customers from — prices, policies, opening hours, a question with its answer, or an example reply. Returns the stored item { id, agentId, kind, title, content, tokens, createdAt, updatedAt }. `kind` is "text" (default), "qa", "url" or "example"; a "url" item stores the text you give as `content` — SocialMate does not fetch the page. `shared: true` makes it available to every agent on that account. The agent will repeat it to real customers, so add only facts the user has confirmed; check whatsapp_agent_list_knowledge first to avoid duplicates. Removing an item is done in the SocialMate app. Requires SocialMate Pro (AI agents) and an API key with the `admin` scope.',

@@ -193,6 +193,7 @@
       "agent.injection_detected",
       "agent.job_failed",
       "agent.lead_captured",
+      "business.profile_updated",
       "connector.revoked"
     ],
     "free": [
@@ -207,9 +208,9 @@
       "license.tier_changed"
     ],
     "counts": {
-      "all": 49,
+      "all": 50,
       "free": 9,
-      "pro": 40
+      "pro": 41
     },
     "quotaExempt": [
       "account.connected",
@@ -624,6 +625,22 @@
       "method": "POST",
       "path": "/v1/agents/:id/approvals/:aid",
       "scope": "admin",
+      "pro": true,
+      "proFeature": "aiEnabled",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/:id/business",
+      "scope": "read",
+      "pro": true,
+      "proFeature": "aiEnabled",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/agents/:id/business/versions",
+      "scope": "read",
       "pro": true,
       "proFeature": "aiEnabled",
       "deprecated": false
@@ -1086,6 +1103,7 @@
       "moonshot",
       "zai",
       "minimax",
+      "xai",
       "custom",
       "openai",
       "groq",
