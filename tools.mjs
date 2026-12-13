@@ -213,6 +213,73 @@ export const TOOLS = [
 		}),
 	},
 	{
+		name: 'whatsapp_send_event',
+		description:
+			'Sends a WhatsApp event invite card into a chat — a title, a start time, an optional end time, details and place, and optionally a WhatsApp call link — which the recipient can open and add to their calendar. This is a message the person sees; it is NOT a business event for SocialMate\'s own agent (for that, use whatsapp_agent_send_event). Use it to confirm a booking, a consultation or a viewing. Returns { sent: true, messageId, chatId, type, timestamp, status }; `status` is the send-time state ("sent" = handed to WhatsApp, not proof it arrived). Never invent a date or a place — confirm them with the person first. Event invites are never auto-queued: when anti-ban blocks the send you get a 429 with `queueable: false`, so retry after the block clears. Older WhatsApp versions may show the invite as unsupported. Requires SocialMate Pro.',
+		inputSchema: {
+			account_id: accountId,
+			chat_id: chatId,
+			name: z.string().min(1).max(255).describe('The event title, e.g. "Consultation with Dr. Sami".'),
+			start_time: z
+				.string()
+				.datetime({ offset: true, message: 'start_time must be an ISO-8601 date-time with a timezone, e.g. 2026-07-10T14:30:00Z — work out the exact time first.' })
+				.describe('When the event starts: ISO-8601 date-time WITH a timezone (e.g. 2026-07-10T14:30:00Z or 2026-07-10T16:30:00+02:00). Natural-language times ("tomorrow 9am") are rejected — resolve them to an exact time first.'),
+			end_time: z
+				.string()
+				.datetime({ offset: true, message: 'end_time must be an ISO-8601 date-time with a timezone, e.g. 2026-07-10T15:30:00Z.' })
+				.optional()
+				.describe('Optional end time, same format as start_time and after it.'),
+			description: z.string().max(2048).optional().describe('Optional details shown on the invite.'),
+			location: z
+				.object({
+					name: z.string().max(255).optional().describe('Place name.'),
+					address: z.string().max(512).optional().describe('Street address.'),
+					latitude: z.number().min(-90).max(90).optional().describe('Latitude in decimal degrees.'),
+					longitude: z.number().min(-180).max(180).optional().describe('Longitude in decimal degrees.'),
+				})
+				.optional()
+				.describe('Optional place. Never guess coordinates — omit them if you do not have the exact values.'),
+			call: z.enum(['audio', 'video']).optional().describe('Attach a WhatsApp audio or video call link to the invite (for an online meeting).'),
+		},
+		accountScoped: true,
+		build: (a) => {
+			const start = toUnixMs(a.start_time);
+			// end <= start is refused by the server with a 400 that says so.
+			const end = a.end_time ? toUnixMs(a.end_time) : undefined;
+			return {
+				method: 'POST',
+				path: `/v1/accounts/${a._account}/messages`,
+				body: {
+					chatId: a.chat_id,
+					event: {
+						name: a.name,
+						startTime: start,
+						...(end !== undefined ? { endTime: end } : {}),
+						...(a.description ? { description: a.description } : {}),
+						...(a.location ? { location: a.location } : {}),
+						...(a.call ? { call: a.call } : {}),
+					},
+				},
+			};
+		},
+	},
+	{
+		name: 'whatsapp_send_product',
+		description:
+			'Sends a product card (image, title, price) from this WhatsApp Business number\'s OWN catalog into a chat, so the customer can tap it to view the product. `product_id` must be the id of a visible product in the account\'s catalog (as set up in the WhatsApp Business app or Commerce Manager) — the server answers 404 for an unknown or hidden id and 422 when the product has no image (WhatsApp cannot show it as a card). Never invent an id; if you do not know it, describe the product in text instead. Returns { sent: true, messageId, chatId, type, timestamp, status }. Product cards are never auto-queued: when anti-ban blocks the send you get a 429 with `queueable: false`. Requires SocialMate Pro and a WhatsApp Business number with a catalog.',
+		inputSchema: {
+			account_id: accountId,
+			chat_id: chatId,
+			product_id: z.string().min(1).max(64).describe('The product id from this account\'s own WhatsApp Business catalog.'),
+		},
+		accountScoped: true,
+		build: (a) => ({
+			method: 'POST',
+			path: `/v1/accounts/${a._account}/messages`,
+			body: { chatId: a.chat_id, product: { productId: a.product_id } },
+		}),
+	},
+	{
 		name: 'whatsapp_react_message',
 		description:
 			'Reacts to a message with a single emoji, or removes your reaction by passing an empty string. WhatsApp allows one reaction per sender per message, so a new emoji replaces your previous one. Use this to acknowledge a message cheaply instead of sending a reply. Available on every tier: reactions consume no message-send budget and do not raise the anti-ban risk score.',
@@ -227,6 +294,61 @@ export const TOOLS = [
 			method: 'POST',
 			path: `/v1/accounts/${a._account}/messages/${encodeURIComponent(a.message_id)}/reaction`,
 			body: { chatId: a.chat_id, emoji: a.emoji },
+		}),
+	},
+	{
+		name: 'whatsapp_edit_message',
+		description:
+			'Edits the text of a message THIS account sent, replacing it with the full new text — WhatsApp shows it as "Edited". Use it to fix a typo or a wrong detail (a price, a time) right after sending, instead of sending a "*correction". Only your own text messages, within WhatsApp\'s 15-minute edit window: the server answers 422 with `reason` "not_own", "not_text" or "too_old" otherwise, and 404 when the message is not found. Returns { ok: true, messageId, chatId, edited: true }. Edits ride the signal lane — no message-send budget, no risk impact — but a 429 means the signal rate limit was hit. Requires SocialMate Pro.',
+		inputSchema: {
+			account_id: accountId,
+			chat_id: chatId,
+			message_id: z.string().describe('Id of a message this account sent (the `messageId` returned when you sent it).'),
+			text: z.string().min(1).max(4096).describe('The complete new text (1–4096 characters) — it replaces the old text, it is not appended.'),
+		},
+		accountScoped: true,
+		build: (a) => ({
+			method: 'POST',
+			path: `/v1/accounts/${a._account}/messages/${encodeURIComponent(a.message_id)}/edit`,
+			body: { chatId: a.chat_id, text: a.text },
+		}),
+	},
+	{
+		name: 'whatsapp_delete_message',
+		description:
+			'Deletes a message THIS account sent for everyone in the chat — the recipient sees "This message was deleted". Use it only to take back a real mistake (a wrong customer detail, the wrong file); it cannot be undone, and deleting old history looks evasive. Only your own messages, within 48 hours: the server answers 422 with `reason` "not_own" or "too_old" otherwise, and 404 when the message is not found. Returns { ok: true, messageId, chatId, revoked: true }. Signal lane — no message-send budget, no risk impact — but a 429 means the signal rate limit was hit. Requires SocialMate Pro.',
+		inputSchema: {
+			account_id: accountId,
+			chat_id: chatId,
+			message_id: z.string().describe('Id of a message this account sent (the `messageId` returned when you sent it).'),
+		},
+		accountScoped: true,
+		build: (a) => ({
+			method: 'POST',
+			path: `/v1/accounts/${a._account}/messages/${encodeURIComponent(a.message_id)}/revoke`,
+			body: { chatId: a.chat_id },
+		}),
+	},
+	{
+		name: 'whatsapp_pin_message',
+		description:
+			'Pins a message (yours or theirs) to the top of the chat for 24 hours, 7 days or 30 days, or unpins it with pinned: false. Use it for what the person will need to find later — an order summary, a booking confirmation, payment details. Returns { ok: true, messageId, chatId, pinned, duration } (`duration` is null after an unpin); 404 when the message is not found. Signal lane — no message-send budget, no risk impact (unpinning is never rate-limited) — but a 429 means the signal rate limit was hit. Requires SocialMate Pro.',
+		inputSchema: {
+			account_id: accountId,
+			chat_id: chatId,
+			message_id: targetMessageId,
+			pinned: z.boolean().optional().describe('true (default) pins the message; false unpins it.'),
+			duration: z.enum(['24h', '7d', '30d']).optional().describe('How long it stays pinned. Defaults to "7d". Ignored when unpinning.'),
+		},
+		accountScoped: true,
+		build: (a) => ({
+			method: 'POST',
+			path: `/v1/accounts/${a._account}/messages/${encodeURIComponent(a.message_id)}/pin`,
+			body: {
+				chatId: a.chat_id,
+				...(a.pinned !== undefined ? { pinned: a.pinned } : {}),
+				...(a.duration ? { duration: a.duration } : {}),
+			},
 		}),
 	},
 	{
@@ -559,6 +681,14 @@ export const TOOLS = [
 		inputSchema: { account_id: accountId, contact_id: z.string().describe('The contact id, phone number or JID to fetch (from whatsapp_list_contacts).') },
 		accountScoped: true,
 		build: (a) => ({ method: 'GET', path: `/v1/accounts/${a._account}/contacts/${encodeURIComponent(a.contact_id)}` }),
+	},
+	{
+		name: 'whatsapp_get_contact_whatsapp_profile',
+		description:
+			'Asks WhatsApp, live, for a contact\'s own profile: their "about" line and, if they write from a WhatsApp Business account, its business profile (category, description, website…). Returns { contactId, about, aboutSetAt, isBusiness, business }. Use it to know who you are talking to before replying — a shop owner or a consumer. `about` is null when the contact hides it. It can take up to ~10 seconds, because a non-business contact never answers the business query; `isBusiness: false` therefore means "not a business" OR "WhatsApp did not answer in time". For the record SocialMate keeps (name, notes, tags), use whatsapp_get_contact. A read: sends nothing. Available on every tier (read scope); the account must be connected (409 otherwise).',
+		inputSchema: { account_id: accountId, contact_id: z.string().describe('The contact id, phone number (full international format) or JID (from whatsapp_list_contacts).') },
+		accountScoped: true,
+		build: (a) => ({ method: 'GET', path: `/v1/accounts/${a._account}/contacts/${encodeURIComponent(a.contact_id)}/whatsapp-profile` }),
 	},
 	{
 		name: 'whatsapp_update_contact',

@@ -228,6 +228,8 @@ const CONTENT_GATED_PRO = {
 	whatsapp_send_poll: 'Rich content on POST /messages is gated in the handler by apiWriteEnabled.',
 	whatsapp_send_location: 'Rich content on POST /messages is gated in the handler by apiWriteEnabled.',
 	whatsapp_send_contact: 'Rich content on POST /messages is gated in the handler by apiWriteEnabled.',
+	whatsapp_send_event: 'Rich content on POST /messages is gated in the handler by apiWriteEnabled.',
+	whatsapp_send_product: 'Rich content on POST /messages is gated in the handler by apiWriteEnabled.',
 };
 const factByRoute = new Map(facts.endpoints.map((e) => [factRoute(e), e]));
 

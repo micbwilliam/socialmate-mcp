@@ -123,7 +123,7 @@ test('socialmate-mcp end to end', async () => {
 
 	// tools/list
 	const { tools } = await client.listTools();
-	assert.equal(tools.length, 62, 'exposes the full tool catalog');
+	assert.equal(tools.length, 68, 'exposes the full tool catalog');
 	assert.ok(tools.every((t) => t.name.startsWith('whatsapp_')), 'tools are namespaced');
 	assert.ok(tools.every((t) => t.description.length > 80), 'every tool has an agent-grade description');
 	// the memory tool is discoverable under the clear name AND the deprecated alias

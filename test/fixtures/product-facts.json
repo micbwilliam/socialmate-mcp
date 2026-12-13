@@ -343,6 +343,14 @@
     },
     {
       "method": "GET",
+      "path": "/v1/accounts/:id/contacts/:contactId/whatsapp-profile",
+      "scope": "read",
+      "pro": false,
+      "proFeature": null,
+      "deprecated": false
+    },
+    {
+      "method": "GET",
       "path": "/v1/accounts/:id/groups",
       "scope": "read",
       "pro": false,
@@ -487,10 +495,34 @@
     },
     {
       "method": "POST",
+      "path": "/v1/accounts/:id/messages/:messageId/edit",
+      "scope": "send",
+      "pro": true,
+      "proFeature": "apiWriteEnabled",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/accounts/:id/messages/:messageId/pin",
+      "scope": "send",
+      "pro": true,
+      "proFeature": "apiWriteEnabled",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
       "path": "/v1/accounts/:id/messages/:messageId/reaction",
       "scope": "send",
       "pro": false,
       "proFeature": null,
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/accounts/:id/messages/:messageId/revoke",
+      "scope": "send",
+      "pro": true,
+      "proFeature": "apiWriteEnabled",
       "deprecated": false
     },
     {
