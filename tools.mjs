@@ -215,7 +215,7 @@ export const TOOLS = [
 	{
 		name: 'whatsapp_send_event',
 		description:
-			'Sends a WhatsApp event invite card into a chat — a title, a start time, an optional end time, details and place, and optionally a WhatsApp call link — which the recipient can open and add to their calendar. This is a message the person sees; it is NOT a business event for SocialMate\'s own agent (for that, use whatsapp_agent_send_event). Use it to confirm a booking, a consultation or a viewing. Returns { sent: true, messageId, chatId, type, timestamp, status }; `status` is the send-time state ("sent" = handed to WhatsApp, not proof it arrived). Never invent a date or a place — confirm them with the person first. Event invites are never auto-queued: when anti-ban blocks the send you get a 429 with `queueable: false`, so retry after the block clears. Older WhatsApp versions may show the invite as unsupported. Requires SocialMate Pro.',
+			'Sends a WhatsApp event invite card into a chat — a title, a start time, an optional end time, details and place, and optionally a WhatsApp call link — which the recipient can open and add to their calendar. This is a message the person sees; it is NOT a business event for SocialMate\'s own agent (for that, use whatsapp_agent_send_event). Use it to confirm a booking, a consultation or a viewing. Returns { sent: true, messageId, chatId, type, timestamp, status }; `status` is the send-time state ("sent" = handed to WhatsApp, not proof it arrived). Never invent a date or a place — confirm them with the person first. Times are in milliseconds: values that look like seconds, a start in the past, a start more than a year ahead, or an end that is not after the start or is more than 7 days after it are refused (400). Event invites are never auto-queued: when anti-ban blocks the send you get a 429 with `queueable: false`, so retry after the block clears. Older WhatsApp versions may show the invite as unsupported. Requires SocialMate Pro.',
 		inputSchema: {
 			account_id: accountId,
 			chat_id: chatId,
@@ -299,7 +299,7 @@ export const TOOLS = [
 	{
 		name: 'whatsapp_edit_message',
 		description:
-			'Edits the text of a message THIS account sent, replacing it with the full new text — WhatsApp shows it as "Edited". Use it to fix a typo or a wrong detail (a price, a time) right after sending, instead of sending a "*correction". Only your own text messages, within WhatsApp\'s 15-minute edit window: the server answers 422 with `reason` "not_own", "not_text" or "too_old" otherwise, and 404 when the message is not found. Returns { ok: true, messageId, chatId, edited: true }. Edits ride the signal lane — no message-send budget, no risk impact — but a 429 means the signal rate limit was hit. Requires SocialMate Pro.',
+			'Edits the text of a message THIS account sent, replacing it with the full new text — WhatsApp shows it as "Edited". Use it to fix a typo or a wrong detail (a price, a time) right after sending, instead of sending a "*correction". Only your own text messages, within WhatsApp\'s 15-minute edit window: the server answers 422 with `reason` "not_own", "not_text" or "too_old" otherwise, and 404 when the message is not found. The message must belong to the given chat (404 otherwise); at most 3 edits per message (422 limit); a deleted message cannot be edited (422 deleted); quiet hours or duplicate-text protection can refuse it (429). Returns { ok: true, messageId, chatId, edited: true }. Edits ride the signal lane — no message-send budget, no risk impact — but a 429 means the signal rate limit was hit. Requires SocialMate Pro.',
 		inputSchema: {
 			account_id: accountId,
 			chat_id: chatId,
@@ -316,7 +316,7 @@ export const TOOLS = [
 	{
 		name: 'whatsapp_delete_message',
 		description:
-			'Deletes a message THIS account sent for everyone in the chat — the recipient sees "This message was deleted". Use it only to take back a real mistake (a wrong customer detail, the wrong file); it cannot be undone, and deleting old history looks evasive. Only your own messages, within 48 hours: the server answers 422 with `reason` "not_own" or "too_old" otherwise, and 404 when the message is not found. Returns { ok: true, messageId, chatId, revoked: true }. Signal lane — no message-send budget, no risk impact — but a 429 means the signal rate limit was hit. Requires SocialMate Pro.',
+			'Deletes a message THIS account sent for everyone in the chat — the recipient sees "This message was deleted". Use it only to take back a real mistake (a wrong customer detail, the wrong file); it cannot be undone, and deleting old history looks evasive. Only your own messages, within 48 hours: the server answers 422 with `reason` "not_own" or "too_old" otherwise, and 404 when the message is not found. The message must belong to the given chat (404 otherwise); an already deleted message answers 422 deleted. Returns { ok: true, messageId, chatId, revoked: true }. Signal lane — no message-send budget, no risk impact — but a 429 means the signal rate limit was hit. Requires SocialMate Pro.',
 		inputSchema: {
 			account_id: accountId,
 			chat_id: chatId,
@@ -332,7 +332,7 @@ export const TOOLS = [
 	{
 		name: 'whatsapp_pin_message',
 		description:
-			'Pins a message (yours or theirs) to the top of the chat for 24 hours, 7 days or 30 days, or unpins it with pinned: false. Use it for what the person will need to find later — an order summary, a booking confirmation, payment details. Returns { ok: true, messageId, chatId, pinned, duration } (`duration` is null after an unpin); 404 when the message is not found. Signal lane — no message-send budget, no risk impact (unpinning is never rate-limited) — but a 429 means the signal rate limit was hit. Requires SocialMate Pro.',
+			'Pins a message (yours or theirs) to the top of the chat for 24 hours, 7 days or 30 days, or unpins it with pinned: false. Use it for what the person will need to find later — an order summary, a booking confirmation, payment details. Returns { ok: true, messageId, chatId, pinned, duration } (`duration` is null after an unpin); 404 when the message is not found. Signal lane — no message-send budget, no risk impact (unpinning is never rate-limited) — but a 429 means the signal rate limit was hit. Unpinning is refused (429) while the account is paused or banned. Requires SocialMate Pro.',
 		inputSchema: {
 			account_id: accountId,
 			chat_id: chatId,
@@ -685,7 +685,7 @@ export const TOOLS = [
 	{
 		name: 'whatsapp_get_contact_whatsapp_profile',
 		description:
-			'Asks WhatsApp, live, for a contact\'s own profile: their "about" line and, if they write from a WhatsApp Business account, its business profile (category, description, website…). Returns { contactId, about, aboutSetAt, isBusiness, business }. Use it to know who you are talking to before replying — a shop owner or a consumer. `about` is null when the contact hides it. It can take up to ~10 seconds, because a non-business contact never answers the business query; `isBusiness: false` therefore means "not a business" OR "WhatsApp did not answer in time". For the record SocialMate keeps (name, notes, tags), use whatsapp_get_contact. A read: sends nothing. Available on every tier (read scope); the account must be connected (409 otherwise).',
+			'Asks WhatsApp, live, for a contact\'s own profile: their "about" line and, if they write from a WhatsApp Business account, its business profile (category, description, website…). Returns { contactId, about, aboutSetAt, isBusiness, business }. Use it to know who you are talking to before replying — a shop owner or a consumer. `about` is null when the contact hides it. It can take up to ~10 seconds, because a non-business contact never answers the business query; `isBusiness: false` therefore means "not a business" OR "WhatsApp did not answer in time". For the record SocialMate keeps (name, notes, tags), use whatsapp_get_contact. A read: sends nothing. Available on every tier (read scope); the account must be connected (409 otherwise). Works only for a stored contact or an existing chat (any other id answers 404). Answers are cached for 24 hours; at most 20 fresh lookups per minute per account (429 lookup_rate_limit, with retryAfterMs), and refused with 429 while the account is paused or banned.',
 		inputSchema: { account_id: accountId, contact_id: z.string().describe('The contact id, phone number (full international format) or JID (from whatsapp_list_contacts).') },
 		accountScoped: true,
 		build: (a) => ({ method: 'GET', path: `/v1/accounts/${a._account}/contacts/${encodeURIComponent(a.contact_id)}/whatsapp-profile` }),

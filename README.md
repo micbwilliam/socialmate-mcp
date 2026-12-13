@@ -107,13 +107,13 @@ All namespaced `whatsapp_*`; the model picks the right one from its description.
 
 | Area | Tools |
 |---|---|
-| **Messaging** | `send_message` (with `reply_to` to quote; links get a preview card) · `send_media` · `send_poll` · `get_poll_results` · `send_location` · `send_contact` · `send_event` (a WhatsApp event invite — not `agent_send_event`) · `send_product` (a product card from your own WhatsApp Business catalog) — every send inherits the chat's disappearing-message timer |
-| **Fix what you sent (Pro)** | `edit_message` (your own text, within 15 min) · `delete_message` (delete for everyone, your own, within 48 h) · `pin_message` (24 h / 7 d / 30 d, or unpin) — signal lane: no send budget, no risk impact |
+| **Messaging** | `send_message` (with `reply_to` to quote; links get a preview card) · `send_media` · `send_poll` · `get_poll_results` · `send_location` · `send_contact` · `send_event` (a WhatsApp event invite — not `agent_send_event`; times in ms, no past start, none over a year ahead) · `send_product` (a product card from your own WhatsApp Business catalog) — every send inherits the chat's disappearing-message timer |
+| **Fix what you sent (Pro)** | `edit_message` (your own text, within 15 min, max 3 edits, same chat) · `delete_message` (delete for everyone, your own, within 48 h, same chat) · `pin_message` (24 h / 7 d / 30 d, or unpin; unpin refused while paused or banned) — signal lane: no send budget, no risk impact |
 | **Conversational signals** | `react_message` (`emoji: ""` removes) · `mark_read` · `send_typing` — free on every tier; they consume no send budget and don't raise the risk score |
 | **Memory & reading** | `get_ai_context` (role-mapped memory feed) · `search_messages` · `fetch_new_messages` (poll cursor) — Pro · `list_chats` (every tier) |
 | **Vision (see what people send)** | `list_media` (`has_context: false` = "what haven't I looked at yet?") · `get_media` — returns the image **as an MCP image block**, so your model can actually look at it · `set_media_context` — save what you saw, so it's never analyzed twice |
 | **Agent Memory (write, Pro)** | `update_contact` (save a name/notes/tags you learned) · `set_media_context` — SocialMate **stores** what your agent learned, it never generates it |
-| **Contacts** | `list_contacts` · `get_contact` · `get_contact_whatsapp_profile` (their WhatsApp "about" and business profile, asked live — every tier) |
+| **Contacts** | `list_contacts` · `get_contact` · `get_contact_whatsapp_profile` (their WhatsApp "about" and business profile, asked live — every tier; stored contacts or existing chats only, cached 24 h, 20 fresh lookups/min) |
 | **Statuses (stories)** | `list_statuses` — what contacts posted to WhatsApp Status; read-only (never marks one viewed). Free: last 24 h · Pro: 30 days |
 | **Groups** | `list_groups` · `get_group` · `create_group` · `update_group_participants` · `set_group_subject` · `set_group_description` · `get_group_invite` · `leave_group` |
 | **Queue & batches (Pro)** | `queue_import` — for people **already waiting on you**: one `{{field}}` template + up to 5000 rows, each row becoming one *individual, personalised* message paced by anti-ban · `queue_message` (one, scheduled, at an exact ISO-8601 time with a timezone) · `cancel_queued` · `retry_queued` · `cancel_batch` · `retry_batch` · `pause_queue` · `resume_queue` |
