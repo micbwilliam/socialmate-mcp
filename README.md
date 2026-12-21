@@ -31,6 +31,7 @@ supervise SocialMate's built-in **Claude Agent** (Pro) —
 - **Guide:** https://socialmate.app/docs/mcp-server
 - **Landing page:** https://socialmate.app/whatsapp-mcp-server
 - **The app:** https://socialmate.app
+- **Building for clients?** Install SocialMate on each client's own machine and connect your product through MCP, the API and webhooks — see https://socialmate.app/build-on-socialmate/
 
 ---
 
