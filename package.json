@@ -1,6 +1,6 @@
 {
   "name": "socialmate-mcp",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "mcpName": "io.github.micbwilliam/socialmate-mcp",
   "description": "Model Context Protocol server for SocialMate — let Claude Desktop, Cursor and any MCP client control WhatsApp through your self-hosted SocialMate server.",
   "type": "module",
