@@ -1,6 +1,7 @@
 {
   "name": "socialmate-mcp",
   "version": "1.5.0",
+  "mcpName": "io.github.micbwilliam/socialmate-mcp",
   "description": "Model Context Protocol server for SocialMate — let Claude Desktop, Cursor and any MCP client control WhatsApp through your self-hosted SocialMate server.",
   "type": "module",
   "bin": {
@@ -43,6 +44,7 @@
   "scripts": {
     "test": "node --test",
     "sync:contract": "node scripts/sync-contract.mjs",
+    "version": "node scripts/sync-server-json.mjs && git add server.json",
     "release:patch": "npm version patch && git push --follow-tags",
     "release:minor": "npm version minor && git push --follow-tags",
     "release:major": "npm version major && git push --follow-tags"

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.micbwilliam/socialmate-mcp",
+  "title": "SocialMate",
+  "description": "Send, read and automate WhatsApp from any MCP client through your self-hosted SocialMate server.",
+  "repository": {
+    "url": "https://github.com/micbwilliam/socialmate-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://socialmate.app/whatsapp-mcp-server",
+  "version": "1.5.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "socialmate-mcp",
+      "version": "1.5.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SOCIALMATE_API_KEY",
+          "description": "An API key from the SocialMate app → API & Integrations. Starts with sm_.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "SOCIALMATE_BASE_URL",
+          "description": "URL of your SocialMate server. Defaults to http://127.0.0.1:3456.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
