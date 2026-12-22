@@ -1,6 +1,6 @@
 {
   "name": "socialmate-mcp",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "mcpName": "io.github.micbwilliam/socialmate-mcp",
   "description": "MCP server for SocialMate, the self-hosted WhatsApp API & automation server: let Claude, Cursor and any MCP client send and read WhatsApp on your own number (68 tools).",
   "type": "module",
