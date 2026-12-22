@@ -2,7 +2,7 @@
   "name": "socialmate-mcp",
   "version": "1.5.1",
   "mcpName": "io.github.micbwilliam/socialmate-mcp",
-  "description": "Model Context Protocol server for SocialMate — let Claude Desktop, Cursor and any MCP client control WhatsApp through your self-hosted SocialMate server.",
+  "description": "MCP server for SocialMate, the self-hosted WhatsApp API & automation server: let Claude, Cursor and any MCP client send and read WhatsApp on your own number (68 tools).",
   "type": "module",
   "bin": {
     "socialmate-mcp": "index.mjs"
@@ -29,12 +29,18 @@
   },
   "keywords": [
     "mcp",
+    "mcp-server",
     "modelcontextprotocol",
     "whatsapp",
+    "whatsapp-api",
+    "whatsapp-mcp",
+    "self-hosted",
     "socialmate",
     "claude",
-    "ai",
-    "baileys"
+    "cursor",
+    "ai-agent",
+    "baileys",
+    "n8n"
   ],
   "license": "MIT",
   "dependencies": {

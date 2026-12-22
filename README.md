@@ -9,12 +9,17 @@
   <a href="https://www.npmjs.com/package/socialmate-mcp"><img src="https://img.shields.io/npm/dm/socialmate-mcp.svg?color=2563eb" alt="npm downloads" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/npm/l/socialmate-mcp.svg" alt="license" /></a>
   <img src="https://img.shields.io/node/v/socialmate-mcp.svg" alt="node version" />
+  <a href="https://glama.ai/mcp/servers/micbwilliam/socialmate-mcp"><img src="https://glama.ai/mcp/servers/micbwilliam/socialmate-mcp/badges/score.svg" alt="micbwilliam/socialmate-mcp MCP server" /></a>
 </p>
 
 <p align="center"><strong>Give your AI a WhatsApp.</strong></p>
 
+**SocialMate — self-hosted WhatsApp API & automation server.** `socialmate-mcp` is its MCP
+server: open source (MIT), listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/)
+as `io.github.micbwilliam/socialmate-mcp` and on [Glama](https://glama.ai/mcp/servers/micbwilliam/socialmate-mcp).
+
 A native **[Model Context Protocol](https://modelcontextprotocol.io)** server for
-**[SocialMate](https://socialmate.app)** — the self-hosted WhatsApp automation server (desktop app,
+**[SocialMate](https://socialmate.app)**, the self-hosted WhatsApp API & automation server (desktop app,
 or headless on your own VPS/Docker, managed from a browser at `/admin`). Point
 **Claude Desktop, Cursor, Cline** or any MCP client at it and your agent can send and read WhatsApp
 messages, look up contacts, manage groups, queue a paced batch of personalised messages, recall whole conversations, **look at the
@@ -28,10 +33,21 @@ supervise SocialMate's built-in **Claude Agent** (Pro) —
 > **auth → scope → tier-gate → anti-ban → audit** pipeline, so nothing here can bypass a limit and
 > the app stays the single source of truth.
 
+> **Unofficial.** SocialMate connects your existing number as a WhatsApp linked device (built on
+> Baileys). It is not affiliated with WhatsApp or Meta. Its pacing and warm-up lower the risk of a
+> restriction; no tool is ban-proof. Use a secondary number and message people who expect to hear from you.
+
 - **Guide:** https://socialmate.app/docs/mcp-server
 - **Landing page:** https://socialmate.app/whatsapp-mcp-server
 - **The app:** https://socialmate.app
+- **n8n node:** [`n8n-nodes-socialmate`](https://www.npmjs.com/package/n8n-nodes-socialmate) ([GitHub](https://github.com/micbwilliam/n8n-nodes-socialmate)) — the same operations as n8n AI-Agent tools
 - **Building for clients?** Install SocialMate on each client's own machine and connect your product through MCP, the API and webhooks — see https://socialmate.app/build-on-socialmate/
+
+## Try it on Glama
+
+The [Glama listing](https://glama.ai/mcp/servers/micbwilliam/socialmate-mcp) lets you browse all the
+server's tools and check its quality score before you install, and you can poke at it in the
+[MCP Inspector](https://glama.ai/mcp/inspector). The tools need a running SocialMate server to do anything real.
 
 ---
 

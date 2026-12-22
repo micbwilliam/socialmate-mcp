@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.micbwilliam/socialmate-mcp",
-  "title": "SocialMate",
-  "description": "Send, read and automate WhatsApp from any MCP client through your self-hosted SocialMate server.",
+  "title": "SocialMate — self-hosted WhatsApp API",
+  "description": "WhatsApp from any MCP client via SocialMate, the self-hosted WhatsApp API & automation server.",
   "repository": {
     "url": "https://github.com/micbwilliam/socialmate-mcp",
     "source": "github"
